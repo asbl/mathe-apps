@@ -217,7 +217,7 @@
     const [a, k] = potenz(level, lp, rng), v = pow(a, k), kind = rng.int(0, 5);
     const rechnung = pot(a, k) + ' = ' + prod(a, k) + ' = ' + fmt(v) + '.';
     if (kind === 0) return { text: pot(a, k) + ' = ' + fmt(a * k), ok: v === a * k, fehler: 'BASIS_MAL_EXPONENT', erkl: rechnung, tipp: 'Der Exponent zählt die Faktoren.' };
-    if (kind === 1) return { text: pot(a, k) + ' = ' + prod(a, k), ok: true, erkl: 'Die Basis ' + a + ' wird ' + k + '-mal malgenommen.', tipp: 'Zähle die Faktoren.' };
+    if (kind === 1) return { text: pot(a, k) + ' = ' + prod(a, k), ok: true, erkl: 'Die Basis ' + a + ' steht ' + k + '-mal als Faktor da.', tipp: 'Zähle die Faktoren.' };
     if (kind === 2) { const w = pow(k, a); return { text: pot(a, k) + ' = ' + pot(k, a), ok: v === w, fehler: 'VERTAUSCHT', erkl: pot(a, k) + ' = ' + fmt(v) + ' und ' + pot(k, a) + ' = ' + fmt(w) + '.', tipp: 'Rechne beide Potenzen aus.' }; }
     if (kind === 3) {
       const e = rng.int(2, 6), z = rng.chance(0.5) ? e : e + rng.pick([-1, 1]);

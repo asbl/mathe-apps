@@ -89,6 +89,16 @@ async function run(browser, name) {
   if (full) await shotAll(page, 'wirkung');
   await pick(page, t.solution);
   ok((await bubble(page)).startsWith('Richtig.'), 'richtig');
+  t = await seek(page, '?embed=1&profil=S&modus=wirkung&stufe=1', x => x.data.n === 3 && x.data.k === 2);
+  const tab = () => page.locator('.c12-tab td').allTextContents();
+  eq(await page.locator('.c12-tab').count(), 0, 'Wertetabelle erst mit der Hilfe');
+  const [w1, w2, w3] = t.data.wrongs;      // erster Fehler: nur der Tipp, ab dem zweiten die gestuften Hilfen
+  await pick(page, w1);
+  await pick(page, w2);
+  eq(await tab(), ['1', 'verdoppelt →', '2', '1', '?'], 'Hilfe 1: Zahlenbeispiel, neues y offen');
+  await pick(page, w3);
+  eq(await tab(), ['1', 'verdoppelt →', '2', '1', '8'], 'Hilfe 2: neues y ausgerechnet');
+  if (full) await shotAll(page, 'wirkung_hilfe');
 
   section('Sachzusammenhang');
   t = await seek(page, '?embed=1&profil=S&modus=sachkontext&stufe=1', x => x.data.K === 'fall' && x.data.inverse);

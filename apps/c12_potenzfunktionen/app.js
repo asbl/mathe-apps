@@ -118,6 +118,8 @@
     if (n > 0) return n % 2 ? W.R : a > 0 ? W.ge : W.le;
     return n % 2 ? W.R0 : a > 0 ? W.gt : W.lt;
   }
+  /** „= 0,125“ oder „≈ 0,037“ */
+  const gerundet = v => { const r = Math.round(v * 1000) / 1000; return (Math.abs(r - v) > 1e-12 ? '≈ ' : '= ') + num(r); };
   function eigenschaftenTask(level, lp, rng) {
     const n = rng.pick(level === 1 ? [2, 3, 4, -1, -2, -3] : [3, 4, 5, -1, -2, -3, -4]), a = level === 1 ? rng.pick([1, 1, -1]) : rng.pick([1, -1, 2, -0.5, -3]);
     const f = { a, n }, term = fterm(f), even = n % 2 === 0;
@@ -144,7 +146,7 @@
     const pos = rng.chance(0.6), sgn = a * n * (pos ? 1 : (-1) ** (n - 1)) > 0;
     const V = [T('ei.mono.steigt'), T('ei.mono.faellt')], right = sgn ? V[0] : V[1];
     return Object.assign(base, { key: base.key + pos, prompt: T(pos ? 'ei.p.mono.pos' : 'ei.p.mono.neg', { t: term }), right, wrong: [[sgn ? V[1] : V[0], 'MONOTONIE']], keepOrder: V,
-      h1: T('ei.h1.mono'), h2: T('ei.h2.mono', { t: term, x: pos ? '2' : M + '2', x2: pos ? '3' : M + '1', y: num(fval(f)(pos ? 2 : -2)), y2: num(fval(f)(pos ? 3 : -1)), r: right }), ok: term + ': ' + right + '.' });
+      h1: T('ei.h1.mono'), h2: T('ei.h2.mono', { t: term, x: pos ? '2' : M + '2', x2: pos ? '3' : M + '1', y: gerundet(fval(f)(pos ? 2 : -2)), y2: gerundet(fval(f)(pos ? 3 : -1)), r: right }), ok: term + ': ' + right + '.' });
   }
   const eigenschaftenDraw = (task, k) => {
     const d = task.data, out = [termBox(d.term)];
@@ -200,7 +202,7 @@
     const eq = 'x' + sup(p) + ' = ' + c;
     return { key: 'sn' + m + k + r + q, prompt: T('sn.p'), plain: left + ' und ' + rightT, right, wrong, ab: 'II',
       data: { m, k, q, s, left, rightT, r, withZero, ys: r ** m / q },
-      h1: T(withZero ? 'sn.h1.null' : 'sn.h1', { m, k: k < 0 ? M + -k : k }), h2: T(withZero ? 'sn.h2.null' : 'sn.h2', { eq, r: right, z: 'x' + sup(k), p: sup(p), c }), ok: T('sn.ok', { r: right }) };
+      h1: T(withZero ? 'sn.h1.null' : 'sn.h1', { xk: 'x' + sup(-k) }), h2: T(withZero ? 'sn.h2.null' : 'sn.h2', { eq, r: right, z: 'x' + sup(k), p: sup(p), c }), ok: T('sn.ok', { r: right }) };
   }
   const schnittDraw = (task, k) => {
     const d = task.data, out = [h('div', { class: 'c12-terms' }, termBox(d.left.replace(/x([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)\/(\d+)/, (z, e, qq) => `\\f{x${e}}{${qq}}`)), termBox(d.rightT))];
@@ -228,7 +230,7 @@
     const P1 = '(' + num(x1) + ' | ' + num(y1) + ')', P2 = '(' + num(x2) + ' | ' + num(y2) + ')';
     return { key: 'bs' + n + a + x1 + fac, prompt: T('bs.p', { p1: P1, p2: P2 }), plain: 'y = a · xⁿ durch ' + P1 + ' und ' + P2, right, wrong, ab: 'II',
       data: { a, n, x1, x2, y1, y2, P1, P2 },
-      h1: T('bs.h1', { fac, x1: num(x1), x2: num(x2) }), h2: T('bs.h2', { y1: num(y1), y2: num(y2), q: num(ratio), fac, n, x1: num(x1), xn: num(x1 ** n), a: num(a) }), ok: T('bs.ok', { r: right }) };
+      h1: T('bs.h1', { fac, x1: num(x1), x2: num(x2) }), h2: T('bs.h2', { y1: num(y1), y2: num(y2), q: num(ratio), fac, n, nh: sup(n, true), x1: num(x1), xn: num(x1 ** n), a: num(a) }), ok: T('bs.ok', { r: right }) };
   }
   const bestimmenDraw = (task, k) => {
     const d = task.data, out = [termBox('y = a · x^{n}'), h('div', { class: 'c12-points', text: 'P₁' + d.P1 + '   P₂' + d.P2 })];
@@ -244,26 +246,47 @@
      6  Wirkung einer Vergrößerung von x (Nr. 20)
      ===================================================================================================== */
   const pct = v => (v > 0 ? '+' : M) + num(Math.abs(Math.round(v * 1000) / 1000)) + ' %';
+  /** Faktor als Text: 8 → „8“, 0,25 → „1/4“ */
+  const facText = v => (v >= 1 ? num(v) : '1/' + num(Math.round(1 / v)));
+  /** Zahlenbeispiel mit a = 1: Für x0 ist y0, für x1 ist y1. Liefert die Werte für Hilfe und Tabelle. */
+  const beispiel = (x0, x1, n) => ({ x0: num(x0), x1: num(x1), y0: num(x0 ** n), y1: num(Math.round(x1 ** n * 1e6) / 1e6) });
   function wirkungTask(level, lp, rng) {
     const prozent = level === 2 && rng.chance(0.75);
     if (prozent) {
       const n = rng.pick([2, 2, 3]), p = rng.pick(n === 3 ? [10, 20, 50, 100] : [10, 20, 30, 40, 50, 60]);
-      const g = ((1 + p / 100) ** n - 1) * 100, right = pct(g);
+      const g = ((1 + p / 100) ** n - 1) * 100, right = pct(g), f = num(1 + p / 100);
       const wrong = [[pct(n * p), 'PROZENT_MAL_EXPONENT'], [pct(p), 'PROZENT_GLEICH'], [pct((p / 100) ** n * 100), 'NUR_ZUWACHS_POTENZIERT'], [p ** n <= 1000 ? pct(p ** n) : null, null], [pct(g + 100), 'FAKTOR_ALS_PROZENT']];
-      return { key: 'wkp' + n + p, prompt: T('wk.p.prozent', { t: 'y = a · x' + sup(n), p }), plain: 'y = a·x' + sup(n) + ', x +' + p + ' %', right, wrong, ab: 'II', data: { n, p, term: 'y = a · x^{' + n + '}' },
-        h1: T('wk.h1.prozent', { f: num(1 + p / 100), n }), h2: T('wk.h2.prozent', { f: num(1 + p / 100), n, g: num(Math.round((1 + p / 100) ** n * 1e6) / 1e6), r: right }), ok: T('wk.ok', { r: right }) };
+      const b = beispiel(10, 10 * (1 + p / 100), n);
+      return { key: 'wkp' + n + p, prompt: T('wk.p.prozent', { t: 'y = a · x' + sup(n), p }), plain: 'y = a·x' + sup(n) + ', x +' + p + ' %', right, wrong, ab: 'II',
+        data: { n, p, term: 'y = a · x^{' + n + '}', b, kopf: '+' + p + ' %' },
+        h1: T('wk.h1.prozent', Object.assign({ p }, b)),
+        h2: T('wk.h2.prozent', Object.assign({ r: right, p, f, fn: f + sup(n, true), g: num(Math.round((1 + p / 100) ** n * 1e6) / 1e6) }, b)), ok: T('wk.ok', { r: right }) };
     }
     const n = rng.pick(level === 1 ? [2, 3, 2, 3, -1] : [2, 3, -1, -2, 4]), k = rng.pick(level === 1 ? [2, 3] : [2, 3, 0.5]);
     const fac = k ** n;
-    const lab = v => (Math.abs(v - 1) < 1e-12 ? null : T('wk.mal', { v: v >= 1 || v <= -1 ? num(v) : '1/' + num(Math.round(1 / v)) }));
+    const lab = v => (Math.abs(v - 1) < 1e-12 ? null : v > 1 ? T('wk.mehr', { v: num(v) }) : T('wk.weniger', { v: num(Math.round(1 / v)) }));
     const right = lab(fac);
     const wrong = [[lab(n > 0 ? k * n : 1 / (k * -n)), 'FAKTOR_MAL_EXPONENT'], [lab(k), 'FAKTOR_GLEICH'], [n < 0 ? lab(k ** -n) : null, 'NEG_EXP_UEBERSEHEN'],
       [lab(k ** (n + 1)), null], [k ** (n - 1) !== 1 ? lab(k ** (n - 1)) : null, null], [lab(k ** (n + 2)), null], [lab(k ** (n - 2)), null]];
-    const kt = k === 0.5 ? T('wk.halb') : T('wk.k', { k });
-    return { key: 'wkf' + n + k, prompt: T('wk.p.faktor', { t: fterm({ a: 1, n }).replace('y = ', 'y = a · '), k: kt }), plain: 'y = a·x' + sup(n) + ', x·' + num(k), right, wrong, data: { n, k, term: n < 0 ? 'y = a · x^{' + M + -n + '}' : 'y = a · x^{' + n + '}' },
-      h1: T('wk.h1.faktor', { n }), h2: T('wk.h2.faktor', { k: num(k), n, r: right, v: k === 0.5 ? '(1/2)' + sup(n, true) : k + sup(n, true) }), ok: T('wk.ok', { r: right }) };
+    const kt = T(k === 0.5 ? 'wk.halb' : k === 2 ? 'wk.doppelt' : 'wk.dreifach');
+    const x0 = k < 1 ? 2 : 1, b = beispiel(x0, x0 * k, n);
+    const kn = (k === 0.5 ? '(1/2)' : num(k)) + sup(n, true);
+    return { key: 'wkf' + n + k, prompt: T('wk.p.faktor', { t: fterm({ a: 1, n }).replace('y = ', 'y = a · '), k: kt }), plain: 'y = a·x' + sup(n) + ', x·' + num(k), right, wrong,
+      data: { n, k, term: n < 0 ? 'y = a · x^{' + M + -n + '}' : 'y = a · x^{' + n + '}', b, kopf: kt },
+      h1: T('wk.h1.faktor', b), h2: T('wk.h2.faktor', Object.assign({ r: right, kn, v: facText(fac) }, b)), ok: T('wk.ok', { r: right }) };
   }
-  const wirkungDraw = task => [termBox(task.data.term)];
+  /** Material: Term; ab der ersten Hilfe eine Wertetabelle mit a = 1 (neues y erst bei der zweiten Hilfe) */
+  const wirkungDraw = (task, k) => {
+    const d = task.data, out = [termBox(d.term)];
+    if (k) {
+      const zelle = (t, cls) => h('td', { class: cls || '', text: t });
+      out.push(h('table', { class: 'c12-tab' },
+        h('caption', { text: T('wk.tab') }),
+        h('tr', {}, h('th', { text: 'x' }), zelle(d.b.x0), h('td', { class: 'c12-tab-pfeil', rowspan: 2, text: d.kopf + ' →' }), zelle(d.b.x1)),
+        h('tr', {}, h('th', { text: 'y' }), zelle(d.b.y0), zelle(k > 1 ? d.b.y1 : '?', 'c12-tab-neu'))));
+    }
+    return out;
+  };
 
   /* =====================================================================================================
      7  Funktionswert und Stelle im Sachzusammenhang (Nr. 21) – Zahleingabe

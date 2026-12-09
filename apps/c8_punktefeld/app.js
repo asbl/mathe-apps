@@ -23,7 +23,7 @@
   /** Alle Größen einer Aufgabe a · n: Zehner/Einer (Zerlegen) und Nachbar-Zehnerzahl (Ergänzen) */
   function vars(a, n) {
     const t = n - n % 10, e = n % 10, m = ceil10(n), k = m - n;
-    return { a, n, p: a * n, t, e, pt: a * t, pe: a * e, m, k, pm: a * m, pk: a * k };
+    return { a, n, p: a * n, t, e, pt: a * t, pe: a * e, m, k, pm: a * m, pk: a * k, sp: k === 1 ? T('c8.spalte') : T('c8.spalten') };
   }
   /** Zerlegen: Einer nicht 0; im Profil F höchstens 6 Einer */
   function genZerlegen(level, lp, rng) {
@@ -214,7 +214,7 @@
       if (!(e > 0)) return res(false);
       const m = d.n + e, okP = pm === d.a * m && pk === d.a * e;
       if (okP && r === d.p) return { ok: true, praise: T('er.ok', { a: d.a, n: d.n, m, k: e, pm, pk, p: d.p }) };
-      const v = { a: d.a, m, k: e, pm, pk };
+      const v = { a: d.a, m, k: e, pm, pk, sp: T(e === 1 ? 'c8.spalte' : 'c8.spalten') };
       if (r === d.a * m - e || pk === e) return fail('NUR_SPALTEN_ABGEZOGEN', v);
       if (r === d.a * m + d.a * e) return fail('PLUS_STATT_MINUS', v);
       return okP ? fail(null, v, 'c8.tip.SUMME_E') : fail('TEILPRODUKT_FALSCH', v, 'c8.tip.TEILE_E');

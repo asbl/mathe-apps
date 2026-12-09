@@ -92,7 +92,7 @@ for (const mode of manifest.modes) for (const level of mode.levels) for (const l
         assert.ok(fits(t.solution)); for (const w of d.wrongs) assert.ok(!fits(w), 'Ablenker passt: ' + w);
       }
       if (mode.id === 'wirkung') {
-        const val = l => { if (l.endsWith('%')) return 1 + Number(l.replace(/[+ %\u202F]/g, '').replace('−', '-').replace(',', '.')) / 100; const z = l.match(/mit (1\/)?([\d,]+)/); const v = Number(z[2].replace(',', '.')); return z[1] ? 1 / v : v; };
+        const val = l => { if (l.endsWith('%')) return 1 + Number(l.replace(/[+ %\u202F]/g, '').replace('−', '-').replace(',', '.')) / 100; const z = l.match(/(durch )?([\d,]+)/); const v = Number(z[2].replace(',', '.')); return z[1] ? 1 / v : v; };
         const fac = d.p != null ? (1 + d.p / 100) ** d.n : d.k ** d.n;
         assert.ok(Math.abs(val(t.solution) - fac) < 1e-9, t.solution + ' statt ' + fac);
         for (const w of d.wrongs) assert.ok(Math.abs(val(w) - fac) > 1e-9, 'Ablenker ist richtig: ' + w);

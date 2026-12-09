@@ -20,7 +20,7 @@ Die Schnittstellen zweier Potenzfunktionen bestimmen. Fehlertypen: durch x getei
 Aus zwei Punkten Exponent n und Faktor a von y = a · xⁿ bestimmen. Typischer Fehler: das Verhältnis der y-Werte als Exponent nehmen.
 
 ## Übung: wirkung
-Wie ändert sich y, wenn x verdoppelt wird oder um p % wächst? Fehlertypen: Prozentsatz mal Exponent (30 % → 60 %), y ändert sich wie x.
+Wie ändert sich y, wenn x verdoppelt, verdreifacht, halbiert wird oder um p % wächst? Die Hilfen rechnen ein Zahlenbeispiel mit a = 1 vor (x = 1 → 2 bzw. x = 10 → 13) und zeigen es als kleine Wertetabelle; erst danach kommt die allgemeine Regel (k · x)ⁿ = kⁿ · xⁿ. Fehlertypen: Prozentsatz mal Exponent (30 % → 60 %), y ändert sich wie x.
 
 ## Übung: sachkontext
 Funktionswerte und Stellen im Sachzusammenhang mit Zahleingabe: Fallweg, Bremsweg, Würfelvolumen, Sichtweite. Beim Rückwärtsrechnen zählt nur die positive Lösung.

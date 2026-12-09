@@ -249,6 +249,9 @@
   const sciText = (m, E) => m + ' · 10' + sup(E, true);
   /** Zwischenschritt nur zeigen, wenn er sich vom Ergebnis unterscheidet */
   const step = (z, r) => (z === r ? '' : z + ' = ');
+  /** Exponent im Rechenschritt, negative in Klammern: 3 − (−2) */
+  const ek = e => (e < 0 ? '(' + M + -e + ')' : String(e));
+  const em = e => (e < 0 ? M + -e : String(e));
   function zehnerTask(level, lp, rng) {
     if (level === 1) {
       const P = rng.chance(0.3) ? rng.int(2, 9) : rng.pick([12, 15, 25, 36, 45, 72, 85, 18, 64, 34, 125, 304]);
@@ -263,14 +266,14 @@
       const A = rng.int(2, 9), m = rng.pick([-4, -3, -2, 2, 3, 4, 5]), z = sci(A * A, 2 * m), right = sciText(z.m, z.E), t = '(' + A + ' · 10' + sup(m, true) + ')²';
       return { key: 'zq' + A + m, prompt: T('zr.p'), show: `(${A} · 10^{${m < 0 ? M + -m : m}})^{2}`, plain: t, right,
         wrong: [[A * A >= 10 ? sciText(String(A * A), 2 * m) : null, 'NICHT_NORMIERT'], [sciText(sci(A * A, m + 2).m, sci(A * A, m + 2).E), 'EXP_ADDIERT'], [sciText(sci(2 * A, 2 * m).m, sci(2 * A, 2 * m).E), 'BASIS_MAL_EXPONENT'], [sciText(sci(A * A, 2 * m).m, z.E + 1), 'ZEHNER_STELLEN'], [sciText(String(A), 2 * m), 'FAKTOR_NICHT_POTENZIERT'], [sciText(z.m, z.E - 1), 'ZEHNER_STELLEN'], [sciText(z.m, -z.E), 'ZEHNER_VORZEICHEN']],
-        h1: T('zr.h1.quadrat'), h2: T('zr.h2', { t, z: step((A * A) + ' · 10' + sup(2 * m, true), right), r: right }), ok: t + ' = ' + right, rule: '(c · 10^{m})^{2} = c^{2} · 10^{2m}', ab: 'II' };
+        h1: T('zr.h1.quadrat'), h2: T('zr.h2', { s: T('zr.s.quadrat', { a: A, q: A * A, m: ek(m), e: em(2 * m) }), t, z: step((A * A) + ' · 10' + sup(2 * m, true), right), r: right }), ok: t + ' = ' + right, rule: '(c · 10^{m})^{2} = c^{2} · 10^{2m}', ab: 'II' };
     }
     if (type === 'produkt') {
       const A = rng.int(2, 9), B = rng.int(2, 9), m = rng.pick([-5, -3, -2, 2, 3, 4, 6]), n = rng.pick([-4, -2, 2, 3, 5]), z = sci(A * B, m + n), right = sciText(z.m, z.E);
       const t = '(' + A + ' · 10' + sup(m, true) + ') · (' + B + ' · 10' + sup(n, true) + ')';
       return { key: 'zp' + A + B + m + n, prompt: T('zr.p'), show: `(${A} · 10^{${m < 0 ? M + -m : m}}) · (${B} · 10^{${n < 0 ? M + -n : n}})`, plain: t, right,
         wrong: [[A * B >= 10 ? sciText(String(A * B), m + n) : null, 'NICHT_NORMIERT'], [sciText(sci(A * B, m * n).m, sci(A * B, m * n).E), 'EXP_MULTIPLIZIERT'], [sciText(z.m, z.E + 1), 'ZEHNER_STELLEN'], [sciText(z.m, z.E - 1), 'ZEHNER_STELLEN'], [sciText(sci(A + B, m + n).m, sci(A + B, m + n).E), 'FAKTOREN_ADDIERT'], [sciText(z.m, -z.E), 'ZEHNER_VORZEICHEN']],
-        h1: T('zr.h1.produkt'), h2: T('zr.h2', { t, z: step((A * B) + ' · 10' + sup(m + n, true), right), r: right }), ok: t + ' = ' + right, rule: '10^{m} · 10^{n} = 10^{m+n}', ab: 'II' };
+        h1: T('zr.h1.produkt'), h2: T('zr.h2', { s: T('zr.s.produkt', { a: A, b: B, q: A * B, m: em(m), n: ek(n), e: em(m + n) }), t, z: step((A * B) + ' · 10' + sup(m + n, true), right), r: right }), ok: t + ' = ' + right, rule: '10^{m} · 10^{n} = 10^{m+n}', ab: 'II' };
     }
     const B = rng.pick([2, 4, 5]), A = rng.pick([1, 2, 3, 4, 6, 8, 9].filter(x => (x * 10) % B === 0 && x !== B));
     const m = rng.pick([3, 4, 6, 8, -2]), n = rng.pick([-3, -2, 2, 3, 5]);
@@ -278,7 +281,7 @@
     const t = '(' + A + ' · 10' + sup(m, true) + ') : (' + B + ' · 10' + sup(n, true) + ')';
     return { key: 'zd' + A + B + m + n, prompt: T('zr.p'), show: `(${A} · 10^{${m < 0 ? M + -m : m}}) : (${B} · 10^{${n < 0 ? M + -n : n}})`, plain: t, right,
       wrong: [[sciText(z.m, A % B === 0 ? m + n : m + n - 1), 'NEG_EXP_FALSCH'], [A % B ? sciText(String(A / B).replace('.', ','), m - n) : null, 'NICHT_NORMIERT'], [sciText(z.m, z.E + 1), 'ZEHNER_STELLEN'], [sciText(z.m, z.E - 1), 'ZEHNER_STELLEN'], [sciText(z.m, -z.E), 'ZEHNER_VORZEICHEN']],
-      h1: T('zr.h1.quotient'), h2: T('zr.h2', { t, z: step(String(A / B).replace('.', ',') + ' · 10' + sup(m - n, true), right), r: right }), ok: t + ' = ' + right, rule: '10^{m} : 10^{n} = 10^{m−n}', ab: 'II' };
+      h1: T('zr.h1.quotient'), h2: T('zr.h2', { s: T('zr.s.quotient', { a: A, b: B, q: String(A / B).replace('.', ','), m: em(m), n: ek(n), e: em(m - n) }), t, z: step(String(A / B).replace('.', ',') + ' · 10' + sup(m - n, true), right), r: right }), ok: t + ' = ' + right, rule: '10^{m} : 10^{n} = 10^{m−n}', ab: 'II' };
   }
 
   /* =====================================================================================================
@@ -317,7 +320,7 @@
       : [[m > 1 ? num(r) : null, 'ZAEHLER_VERGESSEN'], [wf, 'BRUCH_ALS_FAKTOR'], [num(r ** (m + 1)), null], [num(base), 'WURZEL_VERGESSEN'], [num(r * m), null], [frac(1, v), null], [num(2 * v), null], [num(-v), null]];
     const z = (m === 1 ? rootSign(n) + base : '(' + rootSign(n) + base + ')' + sup(m, true));
     return { key: 'wr' + base + key + neg, prompt: T('wu.p'), show, plain: t, right, wrong,
-      h1: T(neg ? 'wu.h1.neg' : 'wu.h1', { n, m }), h2: T(neg ? 'wu.h2.neg' : 'wu.h2', { t: base + '^(' + ex + ')', z, r: rootSign(n) + base + ' = ' + r, v: right }),
+      h1: (dec ? T('wu.h1.dez', { d: dec, b: key }) + ' ' : '') + T(neg ? 'wu.h1.neg' : m === 1 ? 'wu.h1.eins' : 'wu.h1', { n, m, w: T(n === 2 ? 'wu.quadrat' : n === 3 ? 'wu.dritte' : 'wu.nte', { n }) }), h2: T(neg ? 'wu.h2.neg' : 'wu.h2', { t: base + '^(' + ex + ')', z, r: rootSign(n) + base + ' = ' + r, v: right }),
       ok: base + '^(' + ex + ') = ' + right, rule: 'a^{m/n} = (\\r{n}{a})^{m} \u2003 a^{−m/n} = \\f{1}{a^{m/n}}', ab: neg ? 'II' : 'I' };
   }
 
@@ -332,7 +335,7 @@
       const choices = [num(rr), '±' + rr, M + rr, T('gl.undef')];
       const show = `\\r{${nn === 2 ? '' : nn}}{${pp}}`;
       return { key: 'glw' + nn + rr, prompt: T('gl.p.wurzel'), show, plain: rootSign(nn) + pp, right: choices[0], wrong: [[choices[1], 'WURZEL_PLUSMINUS'], [choices[2], 'WURZEL_PLUSMINUS'], [choices[3], null]],
-        h1: T('gl.h1.wurzel'), h2: T('gl.h2.wurzel', { t: rootSign(nn) + pp, r: rr, n: nn, p: pp }), ok: rootSign(nn) + pp + ' = ' + rr + '.', rule: '\\r{n}{a} ≥ 0', comp: 'gleichung' };
+        h1: T('gl.h1.wurzel'), h2: T('gl.h2.wurzel', { t: rootSign(nn) + pp, r: rr, n: sup(nn, true), p: pp }), ok: rootSign(nn) + pp + ' = ' + rr + '.', rule: '\\r{n}{a} ≥ 0', comp: 'gleichung' };
     }
     let b = rng.chance(n % 2 ? 0.45 : 0.25) ? -p : p;
     let c = 1, k = 0;
@@ -352,7 +355,7 @@
       return even ? null : 'UNGERADE_KEINE';
     };
     const wrong = [L.plus, L.minus, L.pm, L.none].filter(x => x !== right).map(x => [x, code(x)]);
-    const steps = (c > 1 || k ? 'x' + sup(n, true) + ' = ' + num(b) + ', ' : '');
+    const steps = (c > 1 || k ? 'x' + sup(n, true) + ' = ' + num(b) + (even && b < 0 ? '. ' : ', ') : '');
     return { key: 'gl' + type + n + r + b + c + k, prompt: T('gl.p'), show: showL + ' = ' + num(rhs), plain: t, right, wrong,
       h1: T(even ? (b > 0 ? 'gl.h1.gerade' : 'gl.h1.geradeneg') : 'gl.h1.ungerade'),
       h2: T('gl.h2', { t, s: steps, e: even ? (b > 0 ? 'x = ±' + rootSign(n) + p + ' = ±' + r : T('gl.h2.keine', { n })) : (b > 0 ? 'x = ' + rootSign(n) + p + ' = ' + r : 'x = ' + M + rootSign(n) + p + ' = ' + M + r) }),
