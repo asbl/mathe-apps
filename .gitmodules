@@ -1,0 +1,4 @@
+[submodule "engine"]
+	path = engine
+	url = https://github.com/asbl/mathe_lernapps.git
+	branch = paket-schnittstelle

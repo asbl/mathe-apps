@@ -1,0 +1,19 @@
+{
+  "name": "mathe-lernapps-sek",
+  "engine": "1.0",
+  "apps": "apps",
+  "engineApps": true,
+  "components": "components",
+  "module": [
+    "ext/report.js"
+  ],
+  "css": [
+    "ext/report.css"
+  ],
+  "texts": "texts.json",
+  "web": "https://asbl.github.io/mathe-lernapps-sek/",
+  "dist": "dist",
+  "netz": [
+    "ext/report.js"
+  ]
+}

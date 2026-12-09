@@ -1,0 +1,5 @@
+dist/
+tests/screenshots/
+tests/env.local.sh
+__pycache__/
+node_modules/

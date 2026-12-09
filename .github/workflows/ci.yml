@@ -1,0 +1,58 @@
+# Baut das Paket gegen engine/ (Submodule), führt alle Tests aus und veröffentlicht dist/ auf GitHub Pages (nur main).
+name: Bauen, testen, veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Playwright (Chromium) für die Browser-Tests
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58
+          npx playwright install --with-deps chromium
+      - name: Bauen und alle Tests
+        env:
+          PW_PATH: ${{ github.workspace }}/node_modules/playwright
+        run: ./test.sh --e2e
+      - name: Paket-Schnittstelle der Engine
+        run: python3 engine/tests/paket_test.py
+      - name: Gegenlese-Listen gehören nicht auf die Seite
+        run: rm -rf dist/texte
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  pages:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
