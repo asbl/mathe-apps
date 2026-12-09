@@ -72,6 +72,8 @@
 
   /* ---------- 3 Zehnerpotenzen ---------- */
   const WORT = { 2: 'Hundert', 3: 'Tausend', 4: 'Zehntausend', 5: 'Hunderttausend', 6: 'Million', 7: 'Zehn Millionen', 8: 'Hundert Millionen', 9: 'Milliarde', 12: 'Billion', 15: 'Billiarde' };
+  /** Zahlwort im Satz, mit Artikel: „eine Million“ */
+  const SATZ = { 2: 'hundert', 3: 'tausend', 4: 'zehntausend', 5: 'hunderttausend', 6: 'eine Million', 7: 'zehn Millionen', 8: 'hundert Millionen', 9: 'eine Milliarde', 12: 'eine Billion', 15: 'eine Billiarde' };
   function zehnerpotenz(level, lp, rng) {
     const pool = level === 1 ? [2, 3, 6, 9] : [4, 5, 6, 7, 8, 9, 12, 15];
     const e = rng.pick(pool), zahl = level === 2 && rng.chance(0.5);
@@ -79,7 +81,7 @@
     const given = zahl ? spaced : WORT[e];
     return task('zehnerpotenz', { key: String(e) + (zahl ? 'z' : 'w'), term: given + ' = 10^?', solution: e, comp: 'potenz_kopf',
       wrong: wrongList([[e + 1, 'NULLEN_FALSCH'], [e - 1, 'NULLEN_FALSCH'], [10 ** e, 'ZAHL_STATT_EXPONENT']].filter(([v]) => v <= 99)),
-      step: given + ' = 1 mit ' + e + ' Nullen', vars: { given, e, nullen: e, wort: WORT[e], pot: '10' + sup(e) } });
+      step: given + ' = 1 mit ' + e + ' Nullen', vars: { given, satz: zahl ? spaced : SATZ[e], Satz: zahl ? spaced : SATZ[e][0].toUpperCase() + SATZ[e].slice(1), e, nullen: e, wort: WORT[e], pot: '10' + sup(e) } });
   }
 
   /* ---------- 4 Potenzen im Kopf ---------- */

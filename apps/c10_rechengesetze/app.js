@@ -53,7 +53,7 @@
   const nachbar = {
     generate(level, lp, rng) {
       const d = genNachbar(level, lp, rng);
-      const streifen = T('na.h1.' + (d.reihe ? 'reihe' : 'spalte') + (d.k > 1 ? 'n' : '')), v = Object.assign({ was: T(d.delta > 0 ? 'na.h1.add' : 'na.h1.sub'), streifen, p: fmt(d.p), q: fmt(d.q) }, d);
+      const streifen = T('na.h1.' + (d.reihe ? 'reihe' : 'spalte') + (d.k > 1 ? 'n' : '')), v = Object.assign({ was: T('c10.verb.' + (d.delta > 0 ? 'dazu' : 'weg') + (d.k > 1 ? '.n' : '')), streifen, p: fmt(d.p), q: fmt(d.q) }, d);
       v.p = fmt(d.p);
       return { key: 'na' + d.a + 'x' + d.b + (d.reihe ? 'r' : 's') + d.delta, prompt: T('na.p', v), data: d, answerType: 'number', solution: d.q, maxLen: 4,
         hints: [hint(1, 'na.h1', v), hint(2, d.delta > 0 ? 'na.h2.add' : 'na.h2.sub', v)], meta: { ab: 'I', competence: 'nachbar' } };

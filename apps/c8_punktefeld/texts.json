@@ -14,10 +14,10 @@
   "ze.ok": "Richtig. {a} · {n} = {a} · {x} + {a} · {y} = {px} + {py} = {p}.",
   "ze.ok.zehn": "Richtig und geschickt zerlegt: {a} · {n} = {a} · {x} + {a} · {y} = {p}.",
   "er.p": "Ergänze {a} · {n} bis {m}: Ziehe den Rand nach rechts.",
-  "er.h1": "Ergänze das Feld auf {m} Spalten. Zu viel sind {k} Spalten mit je {a} Punkten.",
+  "er.h1": "Ergänze das Feld auf {m} Spalten. Dann hast du {k} {sp} mit je {a} Punkten zu viel.",
   "er.h2": "{a} · {m} = {pm}. Zu viel: {a} · {k} = {pk}. {pm} − {pk} = {p}.",
   "er.ok": "Richtig. {a} · {n} = {a} · {m} − {a} · {k} = {pm} − {pk} = {p}.",
-  "er.nur": "Du ziehst nur {k} ab. Zu viel sind aber {k} Spalten mit je {a} Punkten.",
+  "er.nur": "Du ziehst nur {k} ab. Zu viel hast du aber {k} {sp} mit je {a} Punkten.",
   "wa.p": "Rechne {a} · {n}. Teile oder ergänze das Feld – wie du magst.",
   "wa.h1": "{tip}",
   "wa.tip.zerlegen": "Zerlegen ist hier geschickt: {a} · {t} und {a} · {e}.",
@@ -33,8 +33,10 @@
   "c8.tip.TEILPRODUKT_FEHLT": "Rechne beide Teile mal {a} – auch den zweiten Teil.",
   "c8.tip.TEILPRODUKT_FALSCH": "Rechne jeden Teil einzeln: {a} · {x} und {a} · {y}.",
   "c8.tip.SUMME": "Zähle zusammen: {p1} + {p2}.",
-  "c8.tip.NUR_SPALTEN_ABGEZOGEN": "Zu viel sind {k} Spalten mit je {a} Punkten – nicht nur {k} Punkte.",
+  "c8.tip.NUR_SPALTEN_ABGEZOGEN": "Zu viel: {k} {sp} mit je {a} Punkten – nicht nur {k} Punkte.",
   "c8.tip.PLUS_STATT_MINUS": "Was zu viel ist, nimmst du weg: minus, nicht plus.",
   "c8.tip.SUMME_E": "Rechne {pm} − {pk}.",
-  "c8.tip.TEILE_E": "Rechne zuerst {a} · {m}, dann die zu viele Spalten: {a} · {k}."
+  "c8.tip.TEILE_E": "Rechne zuerst {a} · {m}, dann die zu viele Spalten: {a} · {k}.",
+  "c8.spalte": "Spalte",
+  "c8.spalten": "Spalten"
 }

@@ -10,3 +10,9 @@
 .mt-num{ padding:0 .15em; border-bottom:.08em solid currentColor; }
 .mt-den{ padding:0 .15em; }
 .c12-ctx{ max-width:34rem; margin:0; font-size:1.35rem; line-height:1.4; text-align:center; }
+.c12-tab{ border-collapse:collapse; font-size:1.5rem; font-weight:700; background:#fff; }
+.c12-tab caption{ font-size:1rem; font-weight:400; padding-bottom:.3rem; }
+.c12-tab th, .c12-tab td{ border:.12rem solid var(--line); padding:.3rem .9rem; text-align:center; }
+.c12-tab th{ background:var(--accent); color:#fff; }
+.c12-tab .c12-tab-pfeil{ font-size:1.05rem; font-weight:400; vertical-align:middle; }
+.c12-tab .c12-tab-neu{ color:var(--accent); }

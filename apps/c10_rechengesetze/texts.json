@@ -6,7 +6,7 @@
   "rg.plus": "kommt dazu",
   "rg.minus": "fällt weg",
   "na.p": "Es ist {a} · {b} = {p}. Wie viel ist {a2} · {b2}? Schau auf das Feld.",
-  "na.h1": "Im Feld {was} {k} {streifen} mit je {len} Punkten.",
+  "na.h1": "Im Feld: {k} {streifen} mit je {len} Punkten {was}.",
   "na.h1.add": "kommt",
   "na.h1.sub": "fällt",
   "na.h1.reihe": "Reihe",
