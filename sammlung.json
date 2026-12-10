@@ -1,0 +1,40 @@
+{
+  "name": "mathe-apps",
+  "bereiche": {
+    "grundschule": {
+      "titel": "Grundschule (Klasse 1–4) – Apps von Bingenberger/mathe_lernapps",
+      "engines": [
+        "grundschule",
+        "sek"
+      ]
+    },
+    "sek": {
+      "titel": "Klasse 4–10 – eigene Apps",
+      "engines": [
+        "sek"
+      ]
+    }
+  },
+  "engines": {
+    "grundschule": {
+      "pfad": "engines/grundschule",
+      "dist": "build/grundschule"
+    },
+    "sek": {
+      "pfad": "engines/sek",
+      "dist": "dist",
+      "web": "https://asbl.github.io/mathe-apps/"
+    }
+  },
+  "original": {
+    "repo": "https://github.com/Bingenberger/mathe_lernapps.git",
+    "zweig": "main",
+    "bereich": "grundschule",
+    "ohne": [
+      "apps/z0_demo"
+    ],
+    "dazu": [
+      "tests/lib"
+    ]
+  }
+}

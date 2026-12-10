@@ -1,4 +1,8 @@
-[submodule "engine"]
-	path = engine
-	url = https://github.com/asbl/mathe_lernapps.git
-	branch = paket-schnittstelle
+[submodule "engines/grundschule"]
+	path = engines/grundschule
+	url = https://github.com/asbl/mathe-apps-grundschul-engine.git
+	branch = main
+[submodule "engines/sek"]
+	path = engines/sek
+	url = https://github.com/asbl/mathe-apps-sek-engine.git
+	branch = main

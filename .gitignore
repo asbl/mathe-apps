@@ -1,5 +1,10 @@
 dist/
+build/
 tests/screenshots/
+*/tests/screenshots/
+*/core
+*/assets
+*/dist
 tests/env.local.sh
 __pycache__/
 node_modules/

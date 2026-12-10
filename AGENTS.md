@@ -1,50 +1,38 @@
-# Regeln für die Mitarbeit (Menschen und KI-Agenten)
+# Regeln für KI-Agenten (und alle anderen)
 
-Dieses Repository ist ein **App-Paket**. Die Logik liegt im Submodule `engine/` (Fork von
-Bingenberger/mathe_lernapps, Zweig `paket-schnittstelle`). Gelesen werden müssen zuerst `README.md` und in
-`engine/README.md` die Abschnitte „So meldet sich eine App beim Kern“, „App-Pakete“ und „Erweiterungen“.
+Zuerst `README.md` und `CONTRIBUTING.md` lesen, für die App-Schnittstelle das README der Engine
+(`engines/grundschule/README.md`, Abschnitt „So meldet sich eine App beim Kern“).
 
 ## Was wohin gehört
 
 | Änderung | Ort |
 |---|---|
-| Neue App, App-Logik, Kindertexte, Handbuchtext einer Paket-App | `apps/<id>_<name>/` hier |
-| Komponente, die nur Paket-Apps brauchen | `components/` hier |
-| Anbindung an material.it-teaching.de, Häkchen, „Nächste Übung“ | `ext/report.js` hier |
-| Zuordnung Förderkurs → Apps | `data/foerderkurs-zuordnung.json` hier |
-| Kern, Shell, Build, Komponenten aller Apps, Apps A1–G3 | **nicht hier**: Pull Request gegen `asbl/mathe_lernapps` (Zweig `paket-schnittstelle`), allgemein formuliert, ohne Schul- oder Serverbezug, damit er ins Original passt |
+| App, Kindertexte, Handbuchtext, Aufgaben- und Browser-Test | hier, im passenden Bereich |
+| Zuordnungen (Förderkurs, Lehrplan, Material) | `metadaten/` mit Test |
+| Kern, Komponenten, Build, Regal, Kursbaukasten | **nicht hier**: PR an `asbl/mathe-apps-sek-engine`. Wenn es allgemein ist, an `asbl/mathe-apps-grundschul-engine` bzw. das Original |
+| Anbindung an material.it-teaching.de | Sek-Engine, `core/erweiterungen/report.js` |
 
-Nie Dateien unter `engine/` im Paket-Commit ändern. Wenn eine Paket-App etwas vom Kern braucht, das es noch nicht
-gibt, ist das zuerst eine Engine-Änderung. Erst danach wird das Submodule angehoben.
+Nie Dateien unter `engines/` ändern. Engines werden nur durch Anheben des Submodules aktualisiert, danach `./test.sh --e2e`
+mit beiden Engines.
 
 ## Feste Regeln
 
-- **Kennungen sind veröffentlicht.** Ordnername, `id`, `file`, Modus-IDs und Stufen-IDs einer App stehen in
-  Arbeitsblättern (Frontmatter `uebungen:` in der Materialwerkstatt), in veröffentlichten Klassenordnern und in den
-  Meldungen auf dem Server. Sie werden nie umbenannt oder entfernt. Stattdessen kommen neue hinzu, und Altes wird höchstens im Manifest ausgeblendet.
-- **Neue Kennungen** dürfen weder im Paket noch in `engine/apps/` vorkommen. Der Build bricht bei doppelten
-  Ordnernamen, Kennungen oder Dateinamen ab. Vor der Wahl im Original nachsehen, welche Nummern dort belegt sind.
-- **Kein Netzzugriff** außer in `ext/report.js` (`engine/tests/check_dist.py --paket .` prüft das).
-- **Größe**: Ziel 400 KB je App-Datei, Obergrenze 800 KB.
-- **Kindertexte**: kurze Sätze, Du-Form, Fachwörter wie im Unterricht, Rückmeldungen sachbezogen
-  (`check.tip` für erkannte Fehler). `dist/texte/<app>_kindertexte.txt` ist die Liste zum Gegenlesen.
-- **Jede App** hat `manifest.json`, `texts.json`, `app.js`, `tasks.test.js` (Aufgabengenerator über viele Seeds),
-  `README.md`, `handbuch.md` (Abschnitte `## Kern`, `## Unterricht`, `## Übung: <modus>` je Modus) und
-  `tests/e2e_<app>.js`. Vorlage: eine vorhandene Paket-App, z. B. `apps/c14_teilbarkeit`.
-- `dist/` wird nicht committet.
+- Kennungen, Ordnernamen, Dateinamen, Modus- und Stufen-IDs veröffentlichter Apps nie ändern oder entfernen.
+- Neue Sek-Apps: Kennung `s<n>`. Die Grundschul-Buchstaben a–g gehören dem Original.
+- Kein Netzzugriff in Apps (`check_dist.py` prüft das). Ziel 400 KB je App, Obergrenze 800 KB.
+- Kindertexte: kurze Sätze, Du-Form, Fachwörter wie im Unterricht, Rückmeldungen sachbezogen (`check.tip` benennt
+  erkannte Fehler). Gegenlesen über `dist/texte/<app>_kindertexte.txt`.
+- Änderungen an Grundschul-Apps sind erlaubt, kollidieren aber beim wöchentlichen Abgleich mit dem Original. Deshalb
+  klein halten und im Commit begründen. Was allgemein nützt, zusätzlich dem Original vorschlagen.
+- `dist/`, `build/` und die Verknüpfungen `*/core`, `*/assets`, `*/dist` werden nicht committet.
 
 ## Vor jedem Commit
 
 ```bash
-./test.sh                 # Build, Kern-, Paket-, Aufgabentests, Netzprüfung
-./test.sh <app>           # für jede geänderte App, mit Browser-Test
+./test.sh <app>                          # jede geänderte App, mit Browser-Test
+./test.sh <app> --engine grundschule     # zusätzlich bei Grundschul-Apps
+./test.sh                                # Metadaten und Netzprüfung über alles
 ```
 
-Die CI (`.github/workflows/ci.yml`) führt dasselbe aus und zusätzlich alle Browser-Tests. Ein PR wird nur mit grüner CI gemergt.
-
-## Arbeitsweise
-
-- Ein Thema je Branch und PR. Commit-Betreff auf Deutsch, z. B. `C14: Primzahlen bis 200` oder `report: Häkchen auch offline`.
-- Fachliche Entscheidungen (Stufen, Aufgabenauswahl, Texte für Kinder) im PR-Text kurz begründen. Die Lehrkraft gibt sie frei.
-- Wer `ext/report.js` ändert, prüft das Gegenstück im Server-Repository `online-material` (`/api/events`,
-  `/api/whoami`, `/api/userstorage`). Das Meldeformat steht in `docs/report-online-material.md`.
+Ein Thema je Branch und PR. Commit-Betreff auf Deutsch, z. B. `C14: Primzahlen bis 200`. Fachliche Entscheidungen
+(Stufen, Aufgabenauswahl, Texte für Kinder) im PR kurz begründen. Freigabe durch die Lehrkraft.
