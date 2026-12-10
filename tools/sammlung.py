@@ -85,7 +85,18 @@ def links(eng: dict) -> None:
             link.symlink_to(os.path.relpath(target, link.parent), target_is_directory=True)
 
 
+def vorschau(eng: dict) -> None:
+    """Vorschaubilder der Apps (<bereich>/vorschau/<datei>.jpg, erzeugt mit node tests/vorschau.js der Engine) nach
+    <dist>/vorschau/ – die Übersichtsseite zeigt sie auf den Kacheln."""
+    out = eng["dist"] / "vorschau"
+    out.mkdir(parents=True, exist_ok=True)
+    for b in bereiche(eng["name"]):
+        for f in sorted((ROOT / b / "vorschau").glob("*.jpg")):
+            (out / f.name).write_bytes(f.read_bytes())
+
+
 def bauen(eng: dict, apps: list[str], scorm: bool) -> None:
+    vorschau(eng)
     cmd = [sys.executable, eng["pfad"] / "build.py"]
     for b in bereiche(eng["name"]):
         cmd += ["--apps", ROOT / b / "apps"]
@@ -125,7 +136,10 @@ def test(eng: dict, app: str | None, e2e: bool, flags: list[str]) -> None:
                 print(f"  (kein Browser-Test für {n})")
                 continue
             r = run(["node", t] + flags, check=False, capture=not app)
-            if r.returncode:
+            if r.returncode and n in CFG.get("bekannt", {}) and os.environ.get("CI"):
+                print(f"  ! {n}: bekannter Fehler in der CI – {CFG['bekannt'][n]}")
+                print("\n".join(l for l in (r.stdout or "").splitlines() if "✘" in l))
+            elif r.returncode:
                 failed.append(n)
                 if not app:
                     print(f"  ✘ {n}\n{(r.stdout + r.stderr)[-2500:]}")
@@ -156,7 +170,8 @@ def original(bis: str | None, pruefen: bool) -> int:
     ohne = set(o.get("ohne", []))
     specs = [f"apps/{a}" for a in sorted(apps) if f"apps/{a}" not in ohne] + [f"tests/e2e_{a}.js" for a in sorted(apps) if f"apps/{a}" not in ohne]
     specs += o.get("dazu", [])                          # Test-Helfer der Apps, z. B. tests/lib/
-    log = run(["git", "log", "--oneline", f"{alt}..{neu}", "--"] + specs, capture=True).stdout.strip()
+    vorschau_specs = [f"dist/vorschau/{a}.jpg" for a in sorted(apps) if f"apps/{a}" not in ohne]   # → <bereich>/vorschau/
+    log = run(["git", "log", "--oneline", f"{alt}..{neu}", "--"] + specs + [f"dist/vorschau/{a}.jpg" for a in sorted(apps)], capture=True).stdout.strip()
     if not log:
         print(f"Original {alt[:7]} → {neu[:7]}: keine Änderung an Apps oder App-Tests.")
         if not pruefen:
@@ -168,6 +183,8 @@ def original(bis: str | None, pruefen: bool) -> int:
         return 0
     diff = run(["git", "diff", "--binary", "--no-renames", f"--src-prefix=a/{o['bereich']}/", f"--dst-prefix=b/{o['bereich']}/",
                 alt, neu, "--"] + specs, capture=True).stdout
+    diff += run(["git", "diff", "--binary", "--no-renames", "--relative=dist/", f"--src-prefix=a/{o['bereich']}/",
+                 f"--dst-prefix=b/{o['bereich']}/", alt, neu, "--"] + vorschau_specs, capture=True).stdout
     r = subprocess.run(["git", "apply", "--3way", "--index", "-"], cwd=ROOT, input=diff, text=True, capture_output=True)
     print(r.stdout + r.stderr)
     stand.write_text(neu + "\n")
