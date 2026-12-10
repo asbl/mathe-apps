@@ -1,3 +1,9 @@
+> **Legacy:** Dieses Repository ist die alte App-Sammlung (Apps und Engines in einem Repo, nicht mehr weiterentwickelt).
+> Neu: Container [asbl/mathe-apps-container](https://github.com/asbl/mathe-apps-container) mit den Apps aus
+> [asbl/mathe-apps-apps](https://github.com/asbl/mathe-apps-apps) und den Engines als Submodule.
+> Die veröffentlichte Seite (<https://asbl.github.io/mathe-apps/>) läuft bis zum Umzug weiter von hier aus
+> (GitHub Pages); Umzug siehe README des Containers.
+
 # mathe-apps – Sammlung von Mathe-Lernapps
 
 Lernapps für Mathematik von Klasse 1 bis 10. Jede App ist am Ende **eine HTML-Datei**, die ohne Internet läuft
